@@ -5,11 +5,11 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { detectAgent, TOOLKIT_VERSION } from '../lib/agent-detect.mjs';
-import { fetchIpqcToolEndpoint } from '../lib/api-client.mjs';
-import { parseToolCliArgs } from '../lib/cli-args.mjs';
-import { buildPurityJsonPayload } from '../lib/mask-serialize.mjs';
-import { openBrowser } from '../lib/open-browser.mjs';
+import { detectAgent, TOOLKIT_VERSION } from './_lib/agent-detect.mjs';
+import { fetchIpqcToolEndpoint } from './_lib/api-client.mjs';
+import { parseToolCliArgs } from './_lib/cli-args.mjs';
+import { buildPurityJsonPayload } from './_lib/mask-serialize.mjs';
+import { openBrowser } from './_lib/open-browser.mjs';
 
 const HELP_TEXT = `ipqc-toolkit purity v${TOOLKIT_VERSION} — IP 纯净度与扣分明细查询
 Usage:

@@ -3,9 +3,8 @@
 set -eu
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-TOOLKIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-# shellcheck source=./_common.sh
-. "$SCRIPT_DIR/_common.sh"
+# shellcheck source=./_lib/_common.sh
+. "$SCRIPT_DIR/_lib/_common.sh"
 
 parse_common_args "$@" || exit 1
 
@@ -88,7 +87,7 @@ if command -v node >/dev/null 2>&1; then
   REPORT_URL_FILE="$TMP_DIR/report_url.txt"
   MASK_URL_FILE="$TMP_DIR/mask_url.txt"
 
-  TOOLKIT_ROOT="$TOOLKIT_ROOT" \
+  SCRIPT_DIR="$SCRIPT_DIR" \
   OPT_IP="$TARGET_IP" \
   OPT_JSON="$OPT_JSON" \
   OPT_MASK="$OPT_MASK" \
@@ -109,12 +108,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const root = process.env.TOOLKIT_ROOT;
-const rulesMod = await import(pathToFileURL(path.join(root, 'lib', 'residential-rules.mjs')).href);
-const bundleMod = await import(pathToFileURL(path.join(root, 'lib', 'rules-bundle.mjs')).href);
-const rdapMod = await import(pathToFileURL(path.join(root, 'lib', 'rdap-local.mjs')).href);
-const maskMod = await import(pathToFileURL(path.join(root, 'lib', 'mask-serialize.mjs')).href);
-const resScriptMod = await import(pathToFileURL(path.join(root, 'scripts', 'residential.mjs')).href);
+const scriptDir = process.env.SCRIPT_DIR;
+const rulesMod = await import(pathToFileURL(path.join(scriptDir, '_lib', 'residential-rules.mjs')).href);
+const bundleMod = await import(pathToFileURL(path.join(scriptDir, '_lib', 'rules-bundle.mjs')).href);
+const rdapMod = await import(pathToFileURL(path.join(scriptDir, '_lib', 'rdap-local.mjs')).href);
+const maskMod = await import(pathToFileURL(path.join(scriptDir, '_lib', 'mask-serialize.mjs')).href);
+const resScriptMod = await import(pathToFileURL(path.join(scriptDir, 'residential.mjs')).href);
 
 const mask = process.env.OPT_MASK === '1';
 const asJson = process.env.OPT_JSON === '1';

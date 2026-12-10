@@ -5,11 +5,11 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { detectAgent, TOOLKIT_VERSION } from '../lib/agent-detect.mjs';
-import { fetchIpqcToolEndpoint } from '../lib/api-client.mjs';
-import { parseToolCliArgs } from '../lib/cli-args.mjs';
-import { buildBlacklistJsonPayload } from '../lib/mask-serialize.mjs';
-import { openBrowser } from '../lib/open-browser.mjs';
+import { detectAgent, TOOLKIT_VERSION } from './_lib/agent-detect.mjs';
+import { fetchIpqcToolEndpoint } from './_lib/api-client.mjs';
+import { parseToolCliArgs } from './_lib/cli-args.mjs';
+import { buildBlacklistJsonPayload } from './_lib/mask-serialize.mjs';
+import { openBrowser } from './_lib/open-browser.mjs';
 
 const HELP_TEXT = `ipqc-toolkit blacklist v${TOOLKIT_VERSION} — 九家 DNSBL 与离线黑名单查询
 Usage:

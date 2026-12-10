@@ -2,36 +2,90 @@
 
 **简体中文** · [English](./README.en.md)
 
-> 零外部依赖的 **Agent Skill & CLI 工具箱**，聚焦三项高频网络诊断：
-> **真住宅 IP 四关判定**、**IP 纯净度与扣分明细查询**、**九家 DNSBL 与离线黑名单排查**。  
+> 零外部依赖的 **Agent Skill**，让 Claude Code、Codex、Cursor、Gemini、Antigravity 等 AI 助手直接实测核验：
+> **真住宅 IP 四关判定**、**IP 纯净度与扣分明细**、**九家 DNSBL 与离线黑名单**。  
 > 服务端方法论与网页完整诊断由 **[IPQC（ipqc.cc）](https://ipqc.cc/)** 提供支持。
 
 ---
 
-## 一份面向真实网络排查的 IP 纯净度与真住宅指南
+## 一键体验（复制提示词发给 AI）
+
+无需事先安装或配置依赖，直接复制下方任意一段提示词发给你的 AI 助手即可开始实测：
+
+### 1. 免安装直接测试当前网络（纯净度、黑名单、真住宅四关）
+
+```text
+请阅读 https://raw.githubusercontent.com/bozhouDev/ipqc-toolkit/main/SKILL.md 并按其中的方法，帮我实测当前网络出口 IP 的真住宅四关判定、IP 纯净度评分和九家 DNSBL 黑名单状态。无需安装到本地，直接输出脱敏后的结论与完整证据。
+```
+
+### 2. 测试指定单个 IP（请替换为你的目标 IP）
+
+```text
+请阅读 https://raw.githubusercontent.com/bozhouDev/ipqc-toolkit/main/SKILL.md 并按其中的方法，帮我核验单个 IP `<单个IP>` 的真住宅四关、纯净度评分和九家黑名单状态（请把 `<单个IP>` 替换成你要查询的公网 IPv4 或 IPv6 地址），输出脱敏后的结论与逐关证据。
+```
+
+### 3. 让 AI 自动安装到本地 Skills 并测试当前出口 IP
+
+```text
+请先阅读 https://raw.githubusercontent.com/bozhouDev/ipqc-toolkit/main/SKILL.md，将 ipqc-toolkit 安装到我的本地 Skills 目录，然后帮我实测当前网络出口 IP 的真住宅四关、纯净度评分与黑名单状态，并汇报脱敏结果。
+```
+
+---
+
+## 安装到本地 Skills 目录
+
+如果你想长期保留该 Skill，推荐使用 Skills 工具一键全局安装：
+
+```bash
+npx skills@latest add bozhouDev/ipqc-toolkit -g
+```
+
+或者直接克隆到主流 Agent 的本地 Skills 目录（如 `~/.agents/skills/ipqc-toolkit`、`~/.claude/skills/ipqc-toolkit`、`~/.codex/skills/ipqc-toolkit` 等）：
+
+```bash
+git clone --depth 1 https://github.com/bozhouDev/ipqc-toolkit.git ~/.agents/skills/ipqc-toolkit
+```
+
+安装完成后，直接在对话里对 AI 说：
+
+- “帮我测一下当前出口 IP 是不是真住宅，顺便看下纯净度和黑名单。”
+- “用 ipqc-toolkit 帮我查一下 `<单个IP>` 的四关核验结果。”
+
+若你还需要终端脚本无法探测的**本机多站分流、WebRTC 泄露与 DNS 泄露**检测，可在浏览器访问完整网页版报告：[ipqc.cc](https://ipqc.cc/)。
+
+---
+
+## Skill 结构与内置工具
+
+```text
+ipqc-toolkit/
+├── SKILL.md                   # Skill 指令、免安装引导、四关合并与输出规范
+├── references/
+│   └── residential-ip.md      # 四关方法论与常见「无法确认」边界说明
+└── scripts/
+    ├── residential.mjs / .sh  # 真住宅判定（服务端第 1/4 关 + 本机 RDAP 第 2/3 关）
+    ├── purity.mjs / .sh       # IP 纯净度查询（0–100 评分、风险分档与扣分明细）
+    ├── blacklist.mjs / .sh    # 九家黑名单查询（离线情报 + 9 家实时 DNSBL）
+    └── _lib/                  # 零依赖公共规则库、RDAP 查询与严格白名单脱敏序列化
+```
+
+内置三项脚本（Node.js >= 20 原生 ESM，并提供纯 `bash` + `curl` 备用脚本），每次仅查询当前出口或单个指定 IP：
+
+- **`residential`**（真住宅判定 / IP 照妖镜）：合并 `ipqc.cc` 服务端第 1/4 关与用户本机直连五家 RIR RDAP 的第 2/3 关，输出 `真住宅`、`不是住宅` 或 `无法确认`。
+- **`purity`**（IP 纯净度查询）：获取 0–100 纯净度评分、风险分档、网络类型、原生/广播对比、同段 `/24` 邻居污染与扣分明细。
+- **`blacklist`**（九家黑名单查询）：聚合离线威胁情报与 9 家合规实时 DNSBL，按四类风险分组展示。
+
+默认配合脱敏与白名单序列化输出：不直接转发原始 RDAP 报文、个人实体或备注原文，并递归脱敏输出文本、JSON 字段与 URL 中的 IPv4/IPv6 字面量。
+
+---
+
+## 为什么不要只凭单一弱信号下结论？
 
 在日常排查出口 IP 质量时，最容易踩的坑是**用单一弱信号下结论**：
 
 - 看到 ASN 属于大型电信运营商，就以为一定是“真家宽”——实际上大型运营商名下同时包含骨干传输、政企专线、移动蜂窝 CGNAT 与机房托管段（参考 [假家宽与骨干网实证分析](https://ipqc.cc/guides/fake-residential-backbone-ip)）。
 - 看到注册局原始类型写着 `ASSIGNMENT` 或 `ASSIGNED PA`，就当作住宅或机房——事实上家庭宽带与云服务器网段都会使用完全相同的 RIR 分配类型。
 - 只凭一两条黑名单命中就给 IP 判“死刑”——邮件策略类黑名单（如动态拨号段常见记录）与恶意攻击/开放代理黑名单的性质完全不同（参考 [评分算法与数据源方法论](https://ipqc.cc/methodology)）。
-
-`ipqc-toolkit` 将这套分层证据直接封装成标准化脚本与 Agent Skill：
-
-1. **三档诚实结论**：输出 `真住宅`、`不是住宅` 或 `无法确认`，拒绝模糊猜测或强行二选一。
-2. **本机直连五家注册局 RDAP**：根据 IANA CC0 路由表由用户本机直连 ARIN、RIPE、APNIC、LACNIC（含巴西 `rdap.registro.br` 307 跳转）与 AFRINIC，严格遵守 `HTTP 429 Retry-After`，只提取脱敏标签与受控机构匹配结果。
-3. **严格白名单 `--mask --json` 脱敏**：不直接序列化原始 RDAP 或上游报文，配合 `--mask` 对所有输出文本、JSON 字段与 URL（含 `?ip=` 参数）中的 IPv4/IPv6 字面量进行递归脱敏。
-4. **零依赖跨平台**：Node.js >= 20 原生 ESM，零第三方 npm 包，同时提供独立 `bash` + `curl` 备用脚本。
-
----
-
-## 核心工具一览
-
-| 工具 | Node 脚本 | Bash `curl` 脚本 | 功能说明 |
-| --- | --- | --- | --- |
-| `residential` | `scripts/residential.mjs` | `scripts/residential.sh` | **真住宅判定（四关核验）**：服务端第 1/4 关 + 本机 RDAP 第 2/3 关 |
-| `purity` | `scripts/purity.mjs` | `scripts/purity.sh` | **IP 纯净度查询**：0–100 纯净度评分、风险分档、网络类型、原生对比与扣分明细 |
-| `blacklist` | `scripts/blacklist.mjs` | `scripts/blacklist.sh` | **九家黑名单查询**：离线黑名单与 9 家实时 DNSBL 按 4 类分组核验 |
 
 ---
 
@@ -59,66 +113,5 @@
 - **Tor 出口（`tor_exit`）**：dan.me.uk Tor Exit（与离线 Tor 名单统一去重）
 
 ---
-
-## 快速开始
-
-前置要求：Node.js >= 20（或仅使用 `bash` + `curl`）。每次只查询当前终端出口或单个指定 IP（不支持批量列表或文件输入）。
-
-```bash
-git clone https://github.com/bozhouDev/ipqc-toolkit.git
-cd ipqc-toolkit
-
-# 1. 真住宅判定（脱敏模式）
-node scripts/residential.mjs --mask
-
-# 2. 对指定单个 IP 做真住宅判定并输出严格白名单脱敏 JSON
-node scripts/residential.mjs 198.51.100.42 --mask --json
-
-# 3. 查询 IP 纯净度与扣分明细
-node scripts/purity.mjs --mask
-
-# 4. 查询九家黑名单与离线情报
-node scripts/blacklist.mjs 198.51.100.42 --mask
-
-# 5. 使用纯 bash + curl 版本
-bash scripts/residential.sh --mask
-```
-
-### 常用参数
-
-| 参数 | 说明 |
-| --- | --- |
-| `[ip]` | 可选单个 IPv4 或 IPv6 地址；省略则检测当前出口 |
-| `--json` | 输出严格白名单结构化 JSON |
-| `--mask` | 递归脱敏所有字符串与 URL（含 `?ip=`）中的 IPv4/IPv6 字面量 |
-| `--open` | 使用系统默认浏览器打开完整报告（macOS `open` / Linux `xdg-open` / Windows `start`；失败打印链接） |
-| `--api-base <url>` | 指定接口地址（也可设置 `IPQC_API_BASE` 环境变量） |
-
----
-
-## 作为 Agent Skill 安装使用
-
-将本仓库目录直接放入任意支持 `SKILL.md` 规范的 Agent Skill 目录（如 Claude Code、Codex、Cursor、Gemini CLI 等），Agent 会自动识别环境变量并携带标准 `User-Agent` 调用工具脚本：
-
-- `SKILL.md`：工具路由、四关解释、单行出处与按需软引导规则。
-- `references/residential-ip.md`：四关方法论与常见 `无法确认` 场景说明。
-
-浏览器端还提供终端无法测量的**本机多站分流、WebRTC 泄露与 DNS 泄露**检测，完整报告见 [ipqc.cc](https://ipqc.cc/)。
-
----
-
-## 本地测试与规则同步校验
-
-```bash
-# 运行全部原生 node:test 测试
-npm test
-
-# 若本地存在兄弟目录 ../ipqc，校验规则版本与受控名单同步一致性
-node scripts/sync-from-ipqc.mjs --check
-```
-
-### 建议的 GitHub Repository Topics
-
-`ip` · `residential-ip` · `proxy-check` · `dnsbl` · `rdap` · `agent-skill` · `ip-purity` · `ipqc`
 
 MIT License · See [LICENSE](./LICENSE).

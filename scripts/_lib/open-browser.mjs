@@ -124,7 +124,7 @@ const __filename = fileURLToPath(import.meta.url);
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   const targetUrl = process.argv[2];
   if (!targetUrl) {
-    process.stderr.write('Usage: node lib/open-browser.mjs <https-url>\n');
+    process.stderr.write('Usage: node scripts/_lib/open-browser.mjs <https-url>\n');
     process.exit(1);
   }
   const result = await openBrowser(targetUrl);

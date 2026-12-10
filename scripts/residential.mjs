@@ -8,12 +8,12 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { detectAgent, TOOLKIT_VERSION } from '../lib/agent-detect.mjs';
-import { fetchIpqcToolEndpoint } from '../lib/api-client.mjs';
-import { parseToolCliArgs } from '../lib/cli-args.mjs';
-import { buildResidentialJsonPayload, maskStringIps } from '../lib/mask-serialize.mjs';
-import { openBrowser } from '../lib/open-browser.mjs';
-import { lookupLocalRdap } from '../lib/rdap-local.mjs';
+import { detectAgent, TOOLKIT_VERSION } from './_lib/agent-detect.mjs';
+import { fetchIpqcToolEndpoint } from './_lib/api-client.mjs';
+import { parseToolCliArgs } from './_lib/cli-args.mjs';
+import { buildResidentialJsonPayload, maskStringIps } from './_lib/mask-serialize.mjs';
+import { openBrowser } from './_lib/open-browser.mjs';
+import { lookupLocalRdap } from './_lib/rdap-local.mjs';
 import {
   evaluateGate1NetworkAttribution,
   evaluateGate2PrefixAttribution,
@@ -24,8 +24,8 @@ import {
   makeDegradedGate,
   mergeFourGates,
   RULE_BUNDLE_VERSION,
-} from '../lib/residential-rules.mjs';
-import { buildAllOfficialRegistryUrls, isPrivateOrReservedIp } from '../lib/rules-bundle.mjs';
+} from './_lib/residential-rules.mjs';
+import { buildAllOfficialRegistryUrls, isPrivateOrReservedIp } from './_lib/rules-bundle.mjs';
 
 const HELP_TEXT = `ipqc-toolkit residential v${TOOLKIT_VERSION} — 真住宅判定（4 关核验）
 Usage:

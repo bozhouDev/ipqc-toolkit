@@ -1,7 +1,7 @@
 /**
- * Synced rule bundle for ipqc-toolkit.
- * Generated from upstream ipqc curated-lists.ts & rdap-bootstrap.ts via scripts/sync-from-ipqc.mjs.
- * Do not edit rules manually; re-run `node scripts/sync-from-ipqc.mjs` after upstream changes.
+ * Bundled residential rules and IANA RDAP Bootstrap routes for ipqc-toolkit (`scripts/_lib/rules-bundle.mjs`).
+ * Mirrored from upstream ipqc `curated-lists.ts` & `rdap-bootstrap.ts`.
+ * Do not edit rules manually; keep in sync with upstream ipqc rule bundle releases.
  */
 
 export const RULE_BUNDLE_VERSION = "2026.12.10-v1";

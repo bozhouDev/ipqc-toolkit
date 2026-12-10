@@ -2,36 +2,90 @@
 
 [简体中文](./README.md) · **English**
 
-> A zero-dependency **Agent Skill & CLI toolkit** for three essential network diagnostics:  
+> A zero-dependency **Agent Skill** that enables Claude Code, Codex, Cursor, Gemini, and Antigravity to run live diagnostics for:
 > **4-Gate Residential IP Verification**, **IP Purity & Score Breakdown**, and **9-Provider DNSBL + Offline Blacklist Checks**.  
 > Powered by **[IPQC (ipqc.cc)](https://ipqc.cc/)**.
 
 ---
 
-## A Practical Field Guide to IP Purity & Residential IP Verification
+## Quick Try (Copy-Paste Prompt for Your AI)
+
+No prior installation or package setup required — copy any prompt below and send it to your AI assistant:
+
+### 1. Zero-Install Check for Your Current Egress Network
+
+```text
+Please read https://raw.githubusercontent.com/bozhouDev/ipqc-toolkit/main/SKILL.md and follow its instructions to run a live check on my current egress IP across the 4-gate residential verification, IP purity score, and 9-provider DNSBL blacklists. Run it without installing locally and output masked results with full gate evidence.
+```
+
+### 2. Check a Specific Single IP (Replace `<SINGLE_IP>`)
+
+```text
+Please read https://raw.githubusercontent.com/bozhouDev/ipqc-toolkit/main/SKILL.md and follow its instructions to verify the single IP `<SINGLE_IP>` across the 4-gate residential check, IP purity score, and 9-provider DNSBL checks (replace `<SINGLE_IP>` with one public IPv4 or IPv6 address), and present masked results with gate-by-gate evidence.
+```
+
+### 3. Auto-Install to Local Skills and Check Your Current Egress IP
+
+```text
+Please read https://raw.githubusercontent.com/bozhouDev/ipqc-toolkit/main/SKILL.md, install ipqc-toolkit into my local Skills directory, and then run a live check on my current egress IP for 4-gate residential status, IP purity score, and blacklists with masked output.
+```
+
+---
+
+## Install as a Local Agent Skill
+
+To keep this Skill available across sessions, install it globally with the Skills installer:
+
+```bash
+npx skills@latest add bozhouDev/ipqc-toolkit -g
+```
+
+Or clone directly into your Agent's Skills directory (such as `~/.agents/skills/ipqc-toolkit`, `~/.claude/skills/ipqc-toolkit`, or `~/.codex/skills/ipqc-toolkit`):
+
+```bash
+git clone --depth 1 https://github.com/bozhouDev/ipqc-toolkit.git ~/.agents/skills/ipqc-toolkit
+```
+
+Once installed, simply ask in natural language:
+
+- "Check whether my current egress IP is truly residential, along with its purity score and blacklist status."
+- "Use ipqc-toolkit to run the 4-gate residential verification on `<SINGLE_IP>`."
+
+For browser-only diagnostics that cannot be observed from terminal scripts — **multi-site split-routing, WebRTC leak detection, and DNS leak detection** — view the full web report on [ipqc.cc](https://ipqc.cc/).
+
+---
+
+## Skill Structure & Built-in Tools
+
+```text
+ipqc-toolkit/
+├── SKILL.md                   # Skill instructions, zero-install flow, 4-gate merge & output rules
+├── references/
+│   └── residential-ip.md      # Detailed methodology & why "无法确认" (Unconfirmed) happens
+└── scripts/
+    ├── residential.mjs / .sh  # 4-Gate Residential Check (Server Gates 1/4 + Local RDAP Gates 2/3)
+    ├── purity.mjs / .sh       # IP Purity Check (0–100 score, risk grade, breakdown)
+    ├── blacklist.mjs / .sh    # 9-Provider Blacklist Check (Offline feeds + 9 live DNSBLs)
+    └── _lib/                  # Zero-dependency rule bundle, RDAP client & whitelist masking
+```
+
+All three tools use zero-dependency Node.js >= 20 ESM (with pure `bash` + `curl` fallbacks) and accept at most one optional IP or current egress per invocation:
+
+- **`residential`**: Combines server-side Gates 1 & 4 from `ipqc.cc` with client-local 5-RIR RDAP Gates 2 & 3 (ARIN, RIPE, APNIC, LACNIC including `rdap.registro.br`, AFRINIC) to return `真住宅` (Residential), `不是住宅` (Not Residential), or `无法确认` (Unconfirmed).
+- **`purity`**: Fetches the 0–100 purity score, risk grade, network classification, native vs. broadcast check, `/24` neighbor pollution summary, and deduction breakdown.
+- **`blacklist`**: Aggregates offline threat feeds and 9 live DNSBL zones grouped across four risk categories.
+
+Outputs enforce strict key whitelisting (never forwarding raw RDAP payloads, personal entities, or raw remarks) and recursive IPv4/IPv6 masking across strings, JSON fields, and URLs when `--mask` is enabled.
+
+---
+
+## Why Single Weak Signals Mislead
 
 Evaluating whether an IP address is genuinely residential or clean fails when tools rely on a single weak signal:
 
 - **ASN Name Alone Is Misleading**: Major telecom carriers operate backbone transit, enterprise leased lines, mobile cellular CGNAT, and hosting colocation blocks alongside consumer broadband (see [Empirical Analysis of Backbone & Non-Residential IPs](https://ipqc.cc/guides/fake-residential-backbone-ip)).
 - **RDAP Allocation Type Alone Is Non-Decisive**: Both consumer broadband pools and cloud VPS blocks frequently share identical RIR assignment types such as `ASSIGNMENT` or `ASSIGNED PA`.
 - **Blacklist Hits Differ by Category**: A single mail-policy listing on a dynamic access block carries a very different risk profile from an active attack source, open proxy, or Tor exit node (see [IPQC Scoring Methodology & Data Sources](https://ipqc.cc/methodology)).
-
-`ipqc-toolkit` packages this evidence-first pipeline into a portable Agent Skill and standalone scripts:
-
-1. **Three Honest Verdicts**: Returns `真住宅` (Residential), `不是住宅` (Not Residential), or `无法确认` (Unconfirmed) — never forcing a guess when evidence is missing.
-2. **Client-Local 5-RIR RDAP Queries**: Resolves IANA CC0 RDAP Bootstrap directly from the user's machine across ARIN, RIPE, APNIC, LACNIC (including `rdap.registro.br` HTTP 307 redirects), and AFRINIC, strictly respecting `HTTP 429 Retry-After` and keeping raw contacts, personal entities, and raw remarks out of outputs.
-3. **Strict Whitelist `--mask --json`**: Builds JSON outputs from explicit allowed keys only (never raw-serializing RDAP or API payloads), and with `--mask` recursively redacts every IPv4/IPv6 literal across all strings and URLs (including `?ip=` query parameters).
-4. **Zero Dependencies**: Pure Node.js >= 20 ESM with zero npm packages, paired with portable `bash` + `curl` scripts.
-
----
-
-## Included Tools
-
-| Tool | Node Script | Bash `curl` Script | Purpose |
-| --- | --- | --- | --- |
-| `residential` | `scripts/residential.mjs` | `scripts/residential.sh` | **4-Gate Residential Check**: Server Gates 1 & 4 + client-local RDAP Gates 2 & 3 |
-| `purity` | `scripts/purity.mjs` | `scripts/purity.sh` | **IP Purity Check**: 0–100 purity score, risk grade, network type, native check, and breakdown |
-| `blacklist` | `scripts/blacklist.mjs` | `scripts/blacklist.sh` | **9-Provider Blacklist Check**: Offline threat feeds + 9 live DNSBLs grouped by category |
 
 ---
 
@@ -59,66 +113,5 @@ For detailed RIR-specific caveats (such as RIPE `kind=individual` maintainers, A
 - **`tor_exit`**: dan.me.uk Tor Exit (deduplicated with offline Tor exit feed)
 
 ---
-
-## Quick Start
-
-Requires Node.js >= 20 (or `bash` + `curl`). Queries a single optional IP or current terminal egress only — multi-IP, CIDR, and file batch inputs are rejected.
-
-```bash
-git clone https://github.com/bozhouDev/ipqc-toolkit.git
-cd ipqc-toolkit
-
-# 1. 4-gate residential check on current egress (masked)
-node scripts/residential.mjs --mask
-
-# 2. Check a specific single IP with strict whitelisted masked JSON
-node scripts/residential.mjs 198.51.100.42 --mask --json
-
-# 3. IP purity score & deduction breakdown
-node scripts/purity.mjs --mask
-
-# 4. 9-provider DNSBL & offline blacklist status
-node scripts/blacklist.mjs 198.51.100.42 --mask
-
-# 5. Pure bash + curl fallback
-bash scripts/residential.sh --mask
-```
-
-### CLI Options
-
-| Option | Description |
-| --- | --- |
-| `[ip]` | Optional single IPv4 or IPv6 address (defaults to caller egress) |
-| `--json` | Emit strict whitelisted JSON output |
-| `--mask` | Recursively redact all IPv4/IPv6 literals across strings and URLs (including `?ip=`) |
-| `--open` | Open the full report in the default browser (`open` / `xdg-open` / `cmd /c start ""`; prints URL on failure) |
-| `--api-base <url>` | Override API base URL (also reads `IPQC_API_BASE`) |
-
----
-
-## Using as an Agent Skill
-
-Install or link this repository directory into your Agent Skill path (Claude Code, Codex, Cursor, Gemini CLI, etc.). The toolkit automatically detects the calling agent from environment variables and attaches a standard `User-Agent`:
-
-- `SKILL.md`: Tool catalog, invocation commands, 4-gate interpretation, single-line attribution, and on-demand soft browser prompt rules.
-- `references/residential-ip.md`: Methodology reference explaining data sources and why `无法确认` occurs frequently on real lines.
-
-Browser-only diagnostics — **multi-site split-routing, WebRTC leak detection, and DNS leak detection** — are available on [ipqc.cc](https://ipqc.cc/).
-
----
-
-## Testing & Rule Sync Verification
-
-```bash
-# Run native node:test suite
-npm test
-
-# Verify rule bundle parity against sibling ../ipqc repository
-node scripts/sync-from-ipqc.mjs --check
-```
-
-### Suggested GitHub Repository Topics
-
-`ip` · `residential-ip` · `proxy-check` · `dnsbl` · `rdap` · `agent-skill` · `ip-purity` · `ipqc`
 
 MIT License · See [LICENSE](./LICENSE).
