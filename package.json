@@ -1,0 +1,47 @@
+{
+  "name": "ipqc-toolkit",
+  "version": "0.1.0",
+  "description": "Zero-dependency Agent Skill & CLI toolkit for 4-gate residential IP verification, IP purity scoring, and 9-provider DNSBL checks. Powered by ipqc.cc.",
+  "type": "module",
+  "bin": {
+    "ipqc-residential": "./scripts/residential.mjs",
+    "ipqc-purity": "./scripts/purity.mjs",
+    "ipqc-blacklist": "./scripts/blacklist.mjs"
+  },
+  "files": [
+    "SKILL.md",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "lib/",
+    "scripts/",
+    "references/"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "sync:check": "node scripts/sync-from-ipqc.mjs --check"
+  },
+  "keywords": [
+    "ip",
+    "residential-ip",
+    "proxy-check",
+    "dnsbl",
+    "rdap",
+    "agent-skill",
+    "ip-purity",
+    "ipqc"
+  ],
+  "author": "bozhouDev",
+  "license": "MIT",
+  "homepage": "https://ipqc.cc/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bozhouDev/ipqc-toolkit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bozhouDev/ipqc-toolkit/issues"
+  }
+}
