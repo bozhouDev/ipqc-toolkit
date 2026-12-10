@@ -3,11 +3,9 @@
  * ipqc-toolkit tool 3: `blacklist` (九家黑名单与离线名单查询)
  */
 
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { detectAgent, TOOLKIT_VERSION } from './_lib/agent-detect.mjs';
 import { fetchIpqcToolEndpoint } from './_lib/api-client.mjs';
-import { parseToolCliArgs } from './_lib/cli-args.mjs';
+import { isMainModule, parseToolCliArgs } from './_lib/cli-args.mjs';
 import { buildBlacklistJsonPayload } from './_lib/mask-serialize.mjs';
 import { openBrowser } from './_lib/open-browser.mjs';
 
@@ -168,8 +166,7 @@ export async function runBlacklist(argv, deps = {}) {
   return 0;
 }
 
-const __filename = fileURLToPath(import.meta.url);
-if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+if (isMainModule(import.meta.url)) {
   const code = await runBlacklist(process.argv.slice(2));
   process.exit(code);
 }

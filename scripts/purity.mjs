@@ -3,11 +3,9 @@
  * ipqc-toolkit tool 2: `purity` (IP 纯净度查询)
  */
 
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { detectAgent, TOOLKIT_VERSION } from './_lib/agent-detect.mjs';
 import { fetchIpqcToolEndpoint } from './_lib/api-client.mjs';
-import { parseToolCliArgs } from './_lib/cli-args.mjs';
+import { isMainModule, parseToolCliArgs } from './_lib/cli-args.mjs';
 import { buildPurityJsonPayload } from './_lib/mask-serialize.mjs';
 import { openBrowser } from './_lib/open-browser.mjs';
 
@@ -164,8 +162,7 @@ export async function runPurity(argv, deps = {}) {
   return 0;
 }
 
-const __filename = fileURLToPath(import.meta.url);
-if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+if (isMainModule(import.meta.url)) {
   const code = await runPurity(process.argv.slice(2));
   process.exit(code);
 }

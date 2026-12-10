@@ -4,8 +4,7 @@
  */
 
 import { spawn } from 'node:child_process';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isMainModule } from './cli-args.mjs';
 
 export function buildOpenBrowserCommand(url, platform = process.platform) {
   if (!url || typeof url !== 'string') {
@@ -120,8 +119,7 @@ export async function openBrowser(url, options = {}) {
   });
 }
 
-const __filename = fileURLToPath(import.meta.url);
-if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+if (isMainModule(import.meta.url)) {
   const targetUrl = process.argv[2];
   if (!targetUrl) {
     process.stderr.write('Usage: node scripts/_lib/open-browser.mjs <https-url>\n');

@@ -3,7 +3,28 @@
  * Explicitly rejects multi-IP lists, CIDR ranges, file inputs, and batch flags.
  */
 
+import fs from 'node:fs';
 import net from 'node:net';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+function resolveRealPath(targetPath) {
+  const resolved = path.resolve(targetPath);
+  try {
+    return fs.realpathSync(resolved);
+  } catch {
+    return resolved;
+  }
+}
+
+/**
+ * Check whether the current ESM module was executed directly (handles symlinks such as
+ * macOS `/tmp -> /private/tmp` and symlinked Skills directories).
+ */
+export function isMainModule(metaUrl, argv1 = process.argv[1]) {
+  if (!argv1) return false;
+  return resolveRealPath(argv1) === resolveRealPath(fileURLToPath(metaUrl));
+}
 
 const BATCH_FLAGS = new Set([
   '-f',
