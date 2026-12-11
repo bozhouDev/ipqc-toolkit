@@ -114,4 +114,21 @@ ipqc-toolkit/
 
 ---
 
+## 配套终端 CLI：`ipqc-cli`（Claude IP 检测 & SessionStart Hook）
+
+如果你需要在本地终端快速排查 **Claude / Claude Code 出口纯净度**、比对**网页与终端分流（Split Routing）**，或把出口核验接入 Claude Code `SessionStart` Hook，可配合使用配套零依赖命令行工具 **[bozhouDev/ipqc-cli](https://github.com/bozhouDev/ipqc-cli)**：
+
+```bash
+# 终端直接检测当前 Claude 出口与分流（脱敏输出，立即可用）
+npx -y github:bozhouDev/ipqc-cli claude --mask
+
+# 或无需 Node，直接用 curl 查看当前终端出口报告（中文 / 英文）
+curl -s https://ipqc.cc
+curl -s https://ipqc.cc/en
+```
+
+- 网页端 9 维环境排查与泄露检测：[Claude IP 检测（ipqc.cc/claude）](https://ipqc.cc/claude) · [English (`ipqc.cc/en/claude`)](https://ipqc.cc/en/claude) · [IP 纯净度检测首页（ipqc.cc）](https://ipqc.cc/)
+
+---
+
 MIT License · See [LICENSE](./LICENSE).

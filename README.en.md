@@ -4,7 +4,7 @@
 
 > A zero-dependency **Agent Skill** that enables Claude Code, Codex, Cursor, Gemini, and Antigravity to run live diagnostics for:
 > **4-Gate Residential IP Verification**, **IP Purity & Score Breakdown**, and **9-Provider DNSBL + Offline Blacklist Checks**.  
-> Powered by **[IPQC (ipqc.cc)](https://ipqc.cc/)**.
+> Powered by **[IPQC (`ipqc.cc/en`)](https://ipqc.cc/en)** (Free IP Purity, Residential vs. Datacenter & Leak Test) and **[Claude IP Check (`ipqc.cc/en/claude`)](https://ipqc.cc/en/claude)**.
 
 ---
 
@@ -51,7 +51,7 @@ Once installed, simply ask in natural language:
 - "Check whether my current egress IP is truly residential, along with its purity score and blacklist status."
 - "Use ipqc-toolkit to run the 4-gate residential verification on `<SINGLE_IP>`."
 
-For browser-only diagnostics that cannot be observed from terminal scripts — **multi-site split-routing, WebRTC leak detection, and DNS leak detection** — view the full web report on [ipqc.cc](https://ipqc.cc/).
+For browser-only diagnostics that cannot be observed from terminal scripts — **multi-site split-routing, WebRTC leak detection, and DNS leak detection** — view the full web report on **[ipqc.cc/en](https://ipqc.cc/en)** or run the **[Claude IP Check & 9-Dimension Environment Audit (`ipqc.cc/en/claude`)](https://ipqc.cc/en/claude)**.
 
 ---
 
@@ -111,6 +111,22 @@ For detailed RIR-specific caveats (such as RIPE `kind=individual` maintainers, A
 - **`attack`**: Blocklist.de, DroneBL (attack/botnet/compromised gateway return codes)
 - **`proxy_abuse`**: DroneBL (open SOCKS/HTTP proxy, proxy chain, open resolver, abusive VPN return codes)
 - **`tor_exit`**: dan.me.uk Tor Exit (deduplicated with offline Tor exit feed)
+
+---
+
+## Companion CLI: `ipqc-cli` (Terminal Egress & Claude Code Hook)
+
+If you want a standalone zero-dependency CLI for quick terminal checks, browser-vs-CLI split-routing detection, or a Claude Code `SessionStart` hook, pair this Skill with **[bozhouDev/ipqc-cli](https://github.com/bozhouDev/ipqc-cli)**:
+
+```bash
+# Run Claude-focused terminal egress & split-routing check (masked)
+npx -y github:bozhouDev/ipqc-cli claude --mask
+
+# Or inspect terminal egress directly with curl (no Node required)
+curl -s https://ipqc.cc/en
+```
+
+- Browser 9-dimension environment & leak diagnostics: **[Claude IP Check (`ipqc.cc/en/claude`)](https://ipqc.cc/en/claude)** · **[IP Purity & Leak Test (`ipqc.cc/en`)](https://ipqc.cc/en)** · [中文版 (`ipqc.cc/claude`)](https://ipqc.cc/claude)
 
 ---
 
